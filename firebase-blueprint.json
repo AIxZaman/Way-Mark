@@ -1,0 +1,296 @@
+{
+  "entities": {
+    "UserPublic": {
+      "title": "UserPublic",
+      "description": "Public-safe minimal user profile without PII such as email or phone.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "role": {
+          "type": "string",
+          "enum": ["member"]
+        },
+        "vehicleDefault": {
+          "type": "string",
+          "enum": ["Motorcycle", "Car", "Walk"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "photoURL", "role", "vehicleDefault", "createdAt", "updatedAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Private owner-only user PII isolated from public reads.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "format": "email"
+        },
+        "emailVerified": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "emailVerified", "updatedAt"]
+    },
+    "RoadReport": {
+      "title": "RoadReport",
+      "description": "Human-confirmed real-time flood and road hazard report.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reporterName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "issueType": {
+          "type": "string",
+          "enum": ["Shortage", "Leakage", "Flooding", "WaterAccess", "Blocked", "Signal", "Pothole", "StoppedCar", "Hazard"]
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High", "Critical"]
+        },
+        "roadStatus": {
+          "type": "string",
+          "enum": ["Open", "Restricted", "Blocked", "Unknown", "Resolved"]
+        },
+        "affectedVehicles": {
+          "type": "array",
+          "description": "Bounded list (max 3) of Motorcycle, Car, and/or Walk."
+        },
+        "confirmationStatus": {
+          "type": "string",
+          "enum": ["Confirmed"]
+        },
+        "roadName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "areaName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "language": {
+          "type": "string",
+          "enum": ["English", "Urdu", "Roman Urdu"]
+        },
+        "lat": {
+          "type": "number"
+        },
+        "lng": {
+          "type": "number"
+        },
+        "confirmCount": {
+          "type": "integer"
+        },
+        "flagCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastConfirmedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "createdBy",
+        "reporterName",
+        "issueType",
+        "severity",
+        "roadStatus",
+        "affectedVehicles",
+        "confirmationStatus",
+        "roadName",
+        "areaName",
+        "description",
+        "language",
+        "lat",
+        "lng",
+        "confirmCount",
+        "flagCount",
+        "createdAt",
+        "lastConfirmedAt",
+        "updatedAt"
+      ]
+    },
+    "SavedTrip": {
+      "title": "SavedTrip",
+      "description": "User-saved commuter route between two places.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "originName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "originLat": {
+          "type": "number"
+        },
+        "originLng": {
+          "type": "number"
+        },
+        "destinationName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "destinationLat": {
+          "type": "number"
+        },
+        "destinationLng": {
+          "type": "number"
+        },
+        "vehicle": {
+          "type": "string",
+          "enum": ["Motorcycle", "Car", "Walk"]
+        },
+        "lastDistanceMeters": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "label",
+        "originName",
+        "originLat",
+        "originLng",
+        "destinationName",
+        "destinationLat",
+        "destinationLng",
+        "vehicle",
+        "lastDistanceMeters",
+        "createdAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Owner-only Ask Waymark AI conversation entry.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"]
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "role", "content", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublic" },
+      "description": "Minimal non-PII user display profile and vehicle preference."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Private owner-only PII document (profile email and verification status)."
+    },
+    "/users/{userId}/trips/{tripId}": {
+      "schema": { "$ref": "#/entities/SavedTrip" },
+      "description": "Saved commuter trips owned by the authenticated user."
+    },
+    "/users/{userId}/chats/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Ask Waymark chat history strictly isolated to the authenticated user."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/RoadReport" },
+      "description": "Human-confirmed real-time flood and road hazard reports shared across the community."
+    }
+  }
+}

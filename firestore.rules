@@ -1,0 +1,296 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Hardened Global Primitives ----
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'imzaman2008@gmail.com'
+      );
+    }
+    function isValidTimestamp(val) {
+      return val is timestamp && val == request.time;
+    }
+
+    // ---- Validation Blueprints (called on both create and update) ----
+    function isValidUserPublic(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'photoURL', 'role', 'vehicleDefault', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'photoURL', 'role', 'vehicleDefault', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.photoURL is string && data.photoURL.size() <= 500
+        && data.role == 'member'
+        && data.vehicleDefault in ['Motorcycle', 'Car', 'Walk']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivate(data) {
+      return data.keys().hasAll(['uid', 'email', 'emailVerified', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'emailVerified', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.emailVerified is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVehiclesList(list) {
+      return list is list
+        && list.size() <= 3
+        && list.hasOnly(['Motorcycle', 'Car', 'Walk']);
+    }
+
+    function isValidReport(data) {
+      return data.keys().hasAll([
+          'id', 'createdBy', 'reporterName', 'issueType', 'severity', 'roadStatus',
+          'affectedVehicles', 'confirmationStatus', 'roadName', 'areaName',
+          'description', 'language', 'lat', 'lng', 'confirmCount', 'flagCount',
+          'createdAt', 'lastConfirmedAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'createdBy', 'reporterName', 'issueType', 'severity', 'roadStatus',
+          'affectedVehicles', 'confirmationStatus', 'roadName', 'areaName',
+          'description', 'language', 'lat', 'lng', 'confirmCount', 'flagCount',
+          'createdAt', 'lastConfirmedAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.createdBy)
+        && data.reporterName is string && data.reporterName.size() >= 1 && data.reporterName.size() <= 80
+        && data.issueType in ['Shortage', 'Leakage', 'Flooding', 'WaterAccess', 'Blocked', 'Signal', 'Pothole', 'StoppedCar', 'Hazard']
+        && data.severity in ['Low', 'Medium', 'High', 'Critical']
+        && data.roadStatus in ['Open', 'Restricted', 'Blocked', 'Unknown', 'Resolved']
+        && isValidVehiclesList(data.affectedVehicles)
+        && data.confirmationStatus == 'Confirmed'
+        && data.roadName is string && data.roadName.size() >= 1 && data.roadName.size() <= 140
+        && data.areaName is string && data.areaName.size() >= 1 && data.areaName.size() <= 120
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 300
+        && data.language in ['English', 'Urdu', 'Roman Urdu']
+        && data.lat is number && data.lat >= -90 && data.lat <= 90
+        && data.lng is number && data.lng >= -180 && data.lng <= 180
+        && data.confirmCount is int && data.confirmCount >= 1 && data.confirmCount <= 100000
+        && data.flagCount is int && data.flagCount >= 0 && data.flagCount <= 100000
+        && data.createdAt is timestamp
+        && data.lastConfirmedAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTrip(data) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'label', 'originName', 'originLat', 'originLng',
+          'destinationName', 'destinationLat', 'destinationLng', 'vehicle',
+          'lastDistanceMeters', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'label', 'originName', 'originLat', 'originLng',
+          'destinationName', 'destinationLat', 'destinationLng', 'vehicle',
+          'lastDistanceMeters', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 80
+        && data.originName is string && data.originName.size() >= 1 && data.originName.size() <= 160
+        && data.originLat is number && data.originLat >= -90 && data.originLat <= 90
+        && data.originLng is number && data.originLng >= -180 && data.originLng <= 180
+        && data.destinationName is string && data.destinationName.size() >= 1 && data.destinationName.size() <= 160
+        && data.destinationLat is number && data.destinationLat >= -90 && data.destinationLat <= 90
+        && data.destinationLng is number && data.destinationLng >= -180 && data.destinationLng <= 180
+        && data.vehicle in ['Motorcycle', 'Car', 'Walk']
+        && data.lastDistanceMeters is number && data.lastDistanceMeters >= 0 && data.lastDistanceMeters <= 20000000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidChatMessage(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'role', 'content', 'createdAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'role', 'content', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && data.role in ['user', 'assistant']
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 4000
+        && data.createdAt is timestamp;
+    }
+
+    // ---- Users (Public-safe display doc) ----
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserPublic(incoming())
+        && userId == request.auth.uid
+        && incoming().uid == request.auth.uid
+        && isValidTimestamp(incoming().createdAt)
+        && isValidTimestamp(incoming().updatedAt);
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserPublic(incoming())
+        && (isOwner(userId) || isAdmin())
+        && incoming().uid == existing().uid
+        && incoming().role == existing().role
+        && incoming().createdAt == existing().createdAt
+        && isValidTimestamp(incoming().updatedAt)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'vehicleDefault', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(userId) && isAdmin();
+
+      // ---- Split Private PII (Strictly Owner or Admin) ----
+      match /private/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin());
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && docId == 'profile'
+          && isValidUserPrivate(incoming())
+          && userId == request.auth.uid
+          && incoming().uid == request.auth.uid
+          && incoming().emailVerified == request.auth.token.email_verified
+          && isValidTimestamp(incoming().updatedAt);
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && docId == 'profile'
+          && isValidUserPrivate(incoming())
+          && userId == request.auth.uid
+          && incoming().uid == existing().uid
+          && incoming().emailVerified == request.auth.token.email_verified
+          && isValidTimestamp(incoming().updatedAt)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'emailVerified', 'updatedAt']);
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin());
+      }
+
+      // ---- Saved Commuter Trips (Owner-only) ----
+      match /trips/{tripId} {
+        allow get: if isValidId(userId) && isValidId(tripId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid && userId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(tripId)
+          && isValidTrip(incoming())
+          && userId == request.auth.uid
+          && incoming().ownerId == request.auth.uid
+          && incoming().id == tripId
+          && isValidTimestamp(incoming().createdAt);
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(tripId)
+          && isValidTrip(incoming())
+          && userId == request.auth.uid
+          && existing().ownerId == request.auth.uid
+          && incoming().ownerId == existing().ownerId
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['label', 'vehicle', 'lastDistanceMeters']);
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(tripId) && (isOwner(userId) || isAdmin());
+      }
+
+      // ---- Ask Waymark Chat History (Owner-only) ----
+      match /chats/{messageId} {
+        allow get: if isValidId(userId) && isValidId(messageId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid && userId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(messageId)
+          && isValidChatMessage(incoming())
+          && userId == request.auth.uid
+          && incoming().ownerId == request.auth.uid
+          && incoming().id == messageId
+          && isValidTimestamp(incoming().createdAt);
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(messageId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // ---- Admins Registry (Read-only from client; managed in console) ----
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && adminId == request.auth.uid;
+    }
+
+    // ---- Community Road & Flood Reports ----
+    match /reports/{reportId} {
+      // Confirmed hazard reports are intentionally public read-only so any commuter worldwide sees live safety alerts.
+      // Private user emails/UIDs live in /users/{uid}/private; all writes require verified Firebase Auth.
+      allow get: if isValidId(reportId) && existing().confirmationStatus == 'Confirmed';
+      allow list: if resource.data.confirmationStatus == 'Confirmed';
+
+      allow create: if isVerifiedUser()
+        && isValidId(reportId)
+        && isValidReport(incoming())
+        && incoming().id == reportId
+        && incoming().createdBy == request.auth.uid
+        && incoming().confirmCount == 1
+        && incoming().flagCount == 0
+        && incoming().roadStatus != 'Resolved'
+        && isValidTimestamp(incoming().createdAt)
+        && isValidTimestamp(incoming().lastConfirmedAt)
+        && isValidTimestamp(incoming().updatedAt);
+
+      allow update: if isVerifiedUser()
+        && isValidId(reportId)
+        && isValidReport(incoming())
+        && incoming().id == existing().id
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().confirmationStatus == 'Confirmed'
+        && isValidTimestamp(incoming().updatedAt)
+        && (
+          // Tier 1: Admin override (can correct or reopen any report)
+          isAdmin()
+          // Tier 1: Original reporter edits details while not Resolved
+          || (
+            existing().roadStatus != 'Resolved'
+            && existing().createdBy == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'issueType', 'severity', 'roadStatus', 'affectedVehicles',
+              'roadName', 'areaName', 'description', 'updatedAt'
+            ])
+          )
+          // Tier 2 Action: Community "Still flooded?" reconfirmation
+          || (
+            existing().roadStatus != 'Resolved'
+            && incoming().confirmCount == existing().confirmCount + 1
+            && isValidTimestamp(incoming().lastConfirmedAt)
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'confirmCount', 'lastConfirmedAt', 'updatedAt'
+            ])
+          )
+          // Tier 2 Action: Community "Mark Resolved"
+          || (
+            existing().roadStatus != 'Resolved'
+            && incoming().roadStatus == 'Resolved'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'roadStatus', 'updatedAt'
+            ])
+          )
+          // Tier 2 Action: Community Flag inaccurate report
+          || (
+            existing().roadStatus != 'Resolved'
+            && incoming().flagCount == existing().flagCount + 1
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'flagCount', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(reportId)
+        && (existing().createdBy == request.auth.uid || isAdmin());
+    }
+  }
+}

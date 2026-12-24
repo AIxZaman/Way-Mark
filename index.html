@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Waymark — Water &amp; Rain Alerts</title>
+    <meta
+      name="description"
+      content="Real-time community alerts for Karachi's water shortages, pipeline leakages, rain flooding, and clean water access — powered by Ask Waymark."
+    />
+    <meta property="og:title" content="Waymark — Water &amp; Rain Alerts" />
+    <meta
+      property="og:description"
+      content="Get live alerts and track water shortages, leakages, rain flooding, and verified clean water points across Karachi with Waymark."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = window.localStorage.getItem('waymark-theme') || window.localStorage.getItem('paani-alert-theme');
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
