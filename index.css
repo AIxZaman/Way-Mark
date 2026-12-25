@@ -1,0 +1,123 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-hydro-navy: #0b2545;
+  --color-hydro-teal: #0e7490;
+  --color-hydro-cyan: #0284c7;
+  --color-flood-coral: #dc2626;
+  --color-shortage-amber: #d97706;
+  --color-access-emerald: #059669;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  font-family: var(--font-sans);
+  overscroll-behavior: none;
+}
+
+body {
+  background-color: #f0f6fa;
+  color: #0b2545;
+}
+
+html.dark body {
+  background-color: #06121f;
+  color: #e6f1fa;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom thin scrollbars */
+.panel-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.panel-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.panel-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(14, 116, 144, 0.25);
+  border-radius: 9999px;
+}
+.panel-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(14, 116, 144, 0.45);
+}
+
+/* Ensure Google Maps InfoWindow remains readable across light/dark modes */
+.gm-style .gm-style-iw-c {
+  padding: 0 !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  box-shadow: 0 12px 32px rgba(8, 51, 68, 0.22) !important;
+}
+.gm-style .gm-style-iw-d {
+  overflow: auto !important;
+  padding: 12px !important;
+}
+html.dark .gm-style .gm-style-iw-c {
+  background-color: #0c1e33 !important;
+  color: #e6f1fa !important;
+}
+html.dark .gm-style .gm-style-iw-tc::after {
+  background-color: #0c1e33 !important;
+}
+html.dark .gm-style .gm-ui-hover-effect > span {
+  background-color: #cbd5e1 !important;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-modal-in {
+  animation: modalIn 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-sheet-up {
+  animation: sheetUp 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+*:focus-visible {
+  outline: 2px solid #0284c7;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-modal-in,
+  .animate-sheet-up {
+    animation: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+}
