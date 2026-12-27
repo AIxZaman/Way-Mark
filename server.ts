@@ -31,7 +31,7 @@ const ai = new GoogleGenAI({
   httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
 });
 
-const app = express();
+export const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(compression({ threshold: 1024 }));
@@ -797,7 +797,9 @@ async function startServer() {
   server.headersTimeout = 66_000;
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start Waymark server:', err);
-  process.exit(1);
-});
+if (process.env.VERCEL !== '1') {
+  startServer().catch((err) => {
+    console.error('Failed to start Waymark server:', err);
+    process.exit(1);
+  });
+}
