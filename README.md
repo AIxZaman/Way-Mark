@@ -15,9 +15,16 @@ View your app in AI Studio: https://ai.studio/apps/d2117a0a-19b2-4a17-9b9e-ca90b
 
 1. Install dependencies:
    `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
+2. Add `VITE_GOOGLE_MAPS_API_KEY=<your Google Maps API key>` to the root `.env` file.
+3. Add `GEMINI_API_KEY=<your Gemini API key>` to `.env` if using server-side Gemini features.
+4. Run the app:
    `npm run dev`
+
+The Maps key is used by the browser, so it is included in the built app. In Google Cloud Console, enable billing and the Maps JavaScript API and Places API, then restrict the key to those APIs and your website referrers (for local development, include `localhost`). Keep local SDK/API keys in `.env`; never commit it. Only `.env.example` belongs in source control.
+
+## Vercel environment variables
+
+In the Vercel project, open **Settings → Environment Variables** and add `VITE_GOOGLE_MAPS_API_KEY` with your Google Maps API key. Apply it to the environments you deploy (Production and, if needed, Preview/Development), then create a new deployment so Vite can include the variable in the build. Updating a variable does not change deployments that have already been built.
 
 ## Firebase setup
 
