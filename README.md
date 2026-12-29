@@ -24,7 +24,7 @@ The Maps key is used by the browser, so it is included in the built app. In Goog
 
 ## Vercel environment variables
 
-In the Vercel project, open **Settings → Environment Variables** and add `VITE_GOOGLE_MAPS_API_KEY` with your Google Maps API key. Apply it to the environments you deploy (Production and, if needed, Preview/Development), then create a new deployment so Vite can include the variable in the build. Updating a variable does not change deployments that have already been built.
+In the Vercel project, open **Settings → Environment Variables** and add `VITE_GOOGLE_MAPS_API_KEY` with your Google Maps API key. The Vite build also accepts an existing `GOOGLE_MAPS_API_KEY` and exposes only that Maps key to the browser bundle. Apply the variable to the environments you deploy (Production and, if needed, Preview/Development), then create a new deployment so Vite can include the variable in the build. Updating a variable does not change deployments that have already been built.
 
 ## Firebase setup
 
